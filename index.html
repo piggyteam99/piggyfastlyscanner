@@ -168,11 +168,12 @@
                                 <th scope="col" class="px-6 py-3 text-center">رتبه</th>
                                 <th scope="col" class="px-6 py-3">آدرس IP</th>
                                 <th scope="col" class="px-6 py-3 text-center">زمان تأخیر (ms)</th>
+                                <th scope="col" class="px-6 py-3 text-center">کپی</th>
                             </tr>
                         </thead>
                         <tbody id="resultsBody">
                             <tr>
-                                <td colspan="3" class="text-center py-12 text-gray-500">
+                                <td colspan="4" class="text-center py-12 text-gray-500">
                                     برای مشاهده نتایج، یک رنج انتخاب کرده و اسکن را شروع کنید.
                                 </td>
                             </tr>
@@ -328,6 +329,43 @@
             const averageLatency = latencies.reduce((a, b) => a + b, 0) / testCount;
             return { ip, latency: Math.round(averageLatency), passed: true };
         }
+        
+        /**
+         * Copies text to the clipboard and provides visual feedback.
+         */
+        function copyToClipboard(text, element) {
+            // Create a temporary textarea element to hold the text
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'absolute';
+            textarea.style.left = '-9999px'; // Move it off-screen
+            document.body.appendChild(textarea);
+
+            let success = false;
+            try {
+                textarea.select();
+                // For mobile devices
+                textarea.setSelectionRange(0, 99999); 
+                success = document.execCommand('copy');
+            } catch (err) {
+                console.error('Failed to copy text using execCommand: ', err);
+            }
+
+            // Remove the temporary element
+            document.body.removeChild(textarea);
+
+            if (success) {
+                // Visual feedback
+                const originalIcon = element.innerHTML;
+                element.innerHTML = `<i class="fas fa-check text-green-500"></i>`;
+                element.disabled = true;
+
+                setTimeout(() => {
+                    element.innerHTML = originalIcon;
+                    element.disabled = false;
+                }, 1500);
+            }
+        }
 
 
         /**
@@ -336,7 +374,7 @@
         function displayResults(results) {
             resultsBody.innerHTML = '';
             if (results.length === 0) {
-                resultsBody.innerHTML = `<tr><td colspan="3" class="text-center py-12 text-gray-500">هیچ IP قابل دسترسی در این رنج یافت نشد.</td></tr>`;
+                resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-gray-500">هیچ IP قابل دسترسی در این رنج یافت نشد.</td></tr>`;
                 return;
             }
 
@@ -349,6 +387,11 @@
                     <td class="px-6 py-4 text-center font-medium">${index + 1}</td>
                     <td class="px-6 py-4 font-mono text-white">${result.ip}</td>
                     <td class="px-6 py-4 text-center text-cyan-400 font-semibold">${result.latency}</td>
+                    <td class="px-6 py-4 text-center">
+                        <button onclick="copyToClipboard('${result.ip}', this)" class="text-gray-400 hover:text-white transition-colors text-lg">
+                            <i class="far fa-copy"></i>
+                        </button>
+                    </td>
                 `;
                 resultsBody.appendChild(row);
             });
@@ -357,7 +400,10 @@
         /**
          * Main function to start the scanning process.
          */
+        let isScanning = false; // Global flag to check scan status
+
         async function startScan() {
+            // ... (rest of the startScan function remains the same)
             const selectedRange = ipRangeSelect.value;
             const customRange = customIpRangeInput.value.trim();
             const isStrictMode = strictModeCheckbox.checked;
@@ -396,7 +442,7 @@
             ipRangeSelect.disabled = true;
             customIpRangeInput.disabled = true;
             strictModeCheckbox.disabled = true;
-            resultsBody.innerHTML = `<tr><td colspan="3" class="text-center py-12 text-gray-400 animate-pulse">در حال آماده‌سازی و تست تأخیر...</td></tr>`;
+            resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-gray-400 animate-pulse">در حال آماده‌سازی و تست تأخیر...</td></tr>`;
             progressContainer.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressPercentage.textContent = '0%';
@@ -412,7 +458,7 @@
 
             if (allIps.length === 0) {
                 statusText.textContent = 'خطا در تولید IP!';
-                resultsBody.innerHTML = `<tr><td colspan="3" class="text-center py-12 text-red-400">خطایی در تولید لیست IP رخ داد. لطفاً رنج دیگری را امتحان کنید.</td></tr>`;
+                resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-red-400">خطایی در تولید لیست IP رخ داد. لطفاً رنج دیگری را امتحان کنید.</td></tr>`;
                 resetUI();
                 return;
             }
