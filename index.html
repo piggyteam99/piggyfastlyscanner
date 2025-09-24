@@ -127,6 +127,14 @@
                     <input type="text" id="customIpRangeInput" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 font-mono" placeholder="مثال: 192.168.1.0/24">
                     
                     <p id="errorText" class="text-red-400 text-sm mt-2 hidden"></p>
+
+                    <!-- Strict Mode Checkbox -->
+                    <div class="flex items-center mt-4">
+                        <input id="strictModeCheckbox" type="checkbox" class="w-4 h-4 text-cyan-600 bg-gray-700 border-gray-600 rounded focus:ring-cyan-500 focus:border-cyan-500">
+                        <label for="strictModeCheckbox" class="ms-2 text-sm font-medium text-white">فعال‌سازی تست سخت‌گیرانه</label>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1 ms-6">تست دقیق‌تر (کندتر، توقف پس از یافتن ۱۰ نتیجه). در حالت عادی اسکن بسیار سریع‌تر است اما احتمال خطای جزئی وجود دارد.</p>
+
                 </div>
                 <!-- Start Button -->
                 <div class="text-center md:text-left self-end">
@@ -192,6 +200,8 @@
         const errorText = document.getElementById('errorText');
         const welcomeModal = document.getElementById('welcomeModal');
         const closeWelcomeModal = document.getElementById('closeWelcomeModal');
+        const strictModeCheckbox = document.getElementById('strictModeCheckbox');
+
 
         // --- Data ---
         const fastlyIpRanges = [
@@ -220,13 +230,14 @@
          * Generates a list of random IPs from a given CIDR range, excluding specific sub-ranges.
          */
         function generateIpsFromCidr(cidr, count) {
-            // Define the prefixes to be excluded
             const excludedPrefixes = [
                 '23.235.38.',
                 '104.156.81.',
                 '23.235.40.',
                 '151.101.253.',
-                '151.101.254.'
+                '151.101.254.',
+                '104.156.92.',
+                '104.156.87.'
             ];
 
             try {
@@ -243,18 +254,15 @@
                 
                 let ips = new Set();
                 let attempts = 0;
-                // Keep trying until we have enough IPs or hit the attempt limit
-                while (ips.size < maxCount && attempts < maxCount * 5) { // Increased attempts limit slightly for better results
+                while (ips.size < maxCount && attempts < maxCount * 5) {
                     let randomIpNum = Math.floor(Math.random() * (end - start + 1)) + start;
                     let ipStr = [
                         (randomIpNum >> 24) & 255, (randomIpNum >> 16) & 255,
                         (randomIpNum >> 8) & 255, randomIpNum & 255
                     ].join('.');
                     
-                    // Check if the generated IP starts with any of the excluded prefixes
                     const isExcluded = excludedPrefixes.some(prefix => ipStr.startsWith(prefix));
 
-                    // If it's not excluded, add it to our set
                     if (!isExcluded) {
                         ips.add(ipStr);
                     }
@@ -286,7 +294,7 @@
                         cache: 'no-store'
                     });
                 } catch (e) {
-                    // Errors are expected.
+                    // Errors are expected with no-cors.
                 } finally {
                     const endTime = performance.now();
                     resolve(Math.round(endTime - startTime));
@@ -302,6 +310,25 @@
 
             return Promise.race([fetchPromise, timeoutPromise]);
         }
+
+        /**
+         * Performs a strict, multi-request latency test for a single IP to ensure stability.
+         */
+        async function testIpStrictly(ip) {
+            let latencies = [];
+            const testCount = 3; // Number of tests for each IP
+            for (let i = 0; i < testCount; i++) {
+                const latency = await measureLatency(ip);
+                if (latency >= 2000) { // 2000 is the timeout value in measureLatency
+                    return { ip, latency: Infinity, passed: false }; // Failed test if any request times out
+                }
+                latencies.push(latency);
+            }
+
+            const averageLatency = latencies.reduce((a, b) => a + b, 0) / testCount;
+            return { ip, latency: Math.round(averageLatency), passed: true };
+        }
+
 
         /**
          * Displays the sorted results in the table.
@@ -333,10 +360,10 @@
         async function startScan() {
             const selectedRange = ipRangeSelect.value;
             const customRange = customIpRangeInput.value.trim();
+            const isStrictMode = strictModeCheckbox.checked;
             let rangesToScan = [];
             let isScanAll = false;
 
-            // Determine which range to use
             if (customRange) {
                 const cidrRegex = /^([0-9]{1,3}\.){3}[0-9]{1,3}\/([0-9]|[1-2][0-9]|3[0-2])$/;
                 if (cidrRegex.test(customRange)) {
@@ -362,11 +389,13 @@
             }
             errorText.classList.add('hidden');
 
+            // --- UI Setup for Scanning ---
             startButton.disabled = true;
             startButton.textContent = 'در حال اسکن...';
             startButton.classList.add('opacity-50', 'cursor-not-allowed');
             ipRangeSelect.disabled = true;
             customIpRangeInput.disabled = true;
+            strictModeCheckbox.disabled = true;
             resultsBody.innerHTML = `<tr><td colspan="3" class="text-center py-12 text-gray-400 animate-pulse">در حال آماده‌سازی و تست تأخیر...</td></tr>`;
             progressContainer.classList.remove('hidden');
             progressBar.style.width = '0%';
@@ -379,7 +408,7 @@
                 const count = isScanAll ? 20 : 100;
                 allIps.push(...generateIpsFromCidr(range, count));
             });
-            allIps = [...new Set(allIps)];
+            allIps = [...new Set(allIps)]; // Remove duplicates
 
             if (allIps.length === 0) {
                 statusText.textContent = 'خطا در تولید IP!';
@@ -390,29 +419,63 @@
 
             const totalIps = allIps.length;
             let allResults = [];
-            statusText.textContent = `شروع تست ${totalIps} آدرس IP...`;
 
-            const batchSize = 10;
-            for (let i = 0; i < totalIps; i += batchSize) {
-                const batch = allIps.slice(i, i + batchSize);
-                statusText.textContent = `درحال تست: ${batch[0]} ...`;
+            if (isStrictMode) {
+                // --- Strict Mode Logic (Serial, Stable, Stops at 10) ---
+                statusText.textContent = `شروع تست سخت‌گیرانه برای ${totalIps} آدرس IP...`;
+                const maxStrictResults = 10;
 
-                const promises = batch.map(ip => measureLatency(ip).then(latency => ({ ip, latency })));
-                const batchResults = await Promise.all(promises);
-                
-                const validResults = batchResults.filter(r => r.latency < 2000);
-                allResults.push(...validResults);
+                for (let i = 0; i < totalIps; i++) {
+                    const ip = allIps[i];
+                    statusText.textContent = `[تست سخت] درحال تست: ${ip} (${i + 1}/${totalIps})`;
 
-                allResults.sort((a, b) => a.latency - b.latency);
-                displayResults(allResults);
-                
-                const completedCount = Math.min(i + batchSize, totalIps);
-                const percentage = Math.round((completedCount / totalIps) * 100);
-                progressBar.style.width = `${percentage}%`;
-                progressPercentage.textContent = `${percentage}%`;
+                    const result = await testIpStrictly(ip);
+
+                    if (result.passed) {
+                        allResults.push({ ip: result.ip, latency: result.latency });
+                    }
+                    
+                    allResults.sort((a, b) => a.latency - b.latency);
+                    displayResults(allResults);
+
+                    const percentage = Math.round(((i + 1) / totalIps) * 100);
+                    progressBar.style.width = `${percentage}%`;
+                    progressPercentage.textContent = `${percentage}%`;
+
+                    if (allResults.length >= maxStrictResults) {
+                        statusText.textContent = `اسکن سخت‌گیرانه کامل شد (${maxStrictResults} نتیجه برتر یافت شد).`;
+                        break; 
+                    }
+                }
+                if (allResults.length < maxStrictResults) {
+                    statusText.textContent = 'اسکن سخت‌گیرانه کامل شد!';
+                }
+
+            } else {
+                // --- Normal Mode Logic (Parallel, Fast) ---
+                statusText.textContent = `شروع تست ${totalIps} آدرس IP...`;
+                const batchSize = 10;
+                for (let i = 0; i < totalIps; i += batchSize) {
+                    const batch = allIps.slice(i, i + batchSize);
+                    statusText.textContent = `درحال تست: ${batch[0]} ...`;
+
+                    const promises = batch.map(ip => measureLatency(ip).then(latency => ({ ip, latency })));
+                    const batchResults = await Promise.all(promises);
+                    
+                    const validResults = batchResults.filter(r => r.latency < 2000);
+                    allResults.push(...validResults);
+
+                    allResults.sort((a, b) => a.latency - b.latency);
+                    displayResults(allResults);
+                    
+                    const completedCount = Math.min(i + batchSize, totalIps);
+                    const percentage = Math.round((completedCount / totalIps) * 100);
+                    progressBar.style.width = `${percentage}%`;
+                    progressPercentage.textContent = `${percentage}%`;
+                }
+                 statusText.textContent = 'اسکن کامل شد!';
             }
 
-            statusText.textContent = 'اسکن کامل شد!';
             resetUI();
         }
 
@@ -425,6 +488,7 @@
             startButton.classList.remove('opacity-50', 'cursor-not-allowed');
             ipRangeSelect.disabled = false;
             customIpRangeInput.disabled = false;
+            strictModeCheckbox.disabled = false;
         }
 
         // --- Event Listeners ---
@@ -453,13 +517,11 @@
 
         closeWelcomeModal.addEventListener('click', hideWelcomeModal);
         welcomeModal.addEventListener('click', (event) => {
-            // Close if clicked on the overlay itself, not the content
             if (event.target === welcomeModal) {
                 hideWelcomeModal();
             }
         });
 
-        // Populate the dropdown and show modal when the page loads
         document.addEventListener('DOMContentLoaded', () => {
             populateIpRanges();
             showWelcomeModal();
@@ -468,4 +530,3 @@
     </script>
 </body>
 </html>
-
