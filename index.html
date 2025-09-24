@@ -7,94 +7,117 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" xintegrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <style>
+        :root {
+            --bg-color: #0d0c1d;
+            --primary-glow: #be2ed6;
+            --secondary-glow: #00f2ea;
+            --glass-bg: rgba(20, 18, 42, 0.5);
+            --border-color: rgba(148, 77, 255, 0.2);
+            --text-primary: #f0f2f5;
+            --text-secondary: #a8a2d1;
+        }
+
         body {
             font-family: 'Vazirmatn', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
         }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                radial-gradient(circle at 20% 20%, var(--primary-glow), transparent 25%),
+                radial-gradient(circle at 80% 70%, var(--secondary-glow), transparent 25%);
+            background-repeat: no-repeat;
+            opacity: 0.15;
+            filter: blur(100px);
+            animation: aurora 20s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes aurora {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
         .glass-effect {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
         }
+
+        .gradient-text {
+            background-image: linear-gradient(90deg, var(--primary-glow), var(--secondary-glow));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
         .progress-bar-inner {
-            transition: width 0.3s ease-in-out;
+            transition: width 0.4s cubic-bezier(0.25, 1, 0.5, 1);
         }
+        
         .table-row-appear, .welcome-modal-content {
-            animation: fadeIn 0.5s ease-out forwards;
+            animation: fadeIn 0.6s ease-out forwards;
         }
+
         @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(10px) scale(0.98);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        /* ===== Welcome Modal Styles Start ===== */
+        
+        /* ===== Custom Form Styles ===== */
+        .custom-select, .custom-input {
+            background-color: rgba(13, 12, 29, 0.7);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+        .custom-select:focus, .custom-input:focus {
+            border-color: var(--primary-glow);
+            box-shadow: 0 0 15px rgba(190, 46, 214, 0.3);
+            outline: none;
+        }
+
+        /* ===== Welcome Modal Styles ===== */
         .welcome-modal-overlay {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(17, 24, 39, 0.8);
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(13, 12, 29, 0.8);
+            display: flex; justify-content: center; align-items: center;
             z-index: 1000;
-            backdrop-filter: blur(5px);
-            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(8px);
         }
-        .welcome-modal-content {
-            position: relative;
-            text-align: center;
-            padding: 2rem;
-            max-width: 90%;
-            width: 400px;
-        }
+        .welcome-modal-content { padding: 2.5rem; }
         .welcome-modal-close {
-            position: absolute;
-            top: 10px;
-            left: 20px; /* Changed from right to left for RTL */
-            background: none;
-            border: none;
-            font-size: 2rem;
-            color: #9ca3af;
-            cursor: pointer;
-            line-height: 1;
+            position: absolute; top: 15px; left: 20px;
+            font-size: 2.5rem; color: var(--text-secondary);
+            transition: color 0.2s, transform 0.2s;
         }
-        .welcome-modal-close:hover {
-            color: #e5e7eb;
-        }
-        .welcome-modal-title {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #fff;
-            margin-top: 1rem;
-            text-transform: uppercase;
-        }
-        .welcome-modal-text {
-            color: #d1d5db;
-            margin-top: 0.5rem;
-            font-size: 1.1rem;
-        }
-        /* ===== Welcome Modal Styles End ===== */
+        .welcome-modal-close:hover { color: var(--text-primary); transform: rotate(90deg); }
     </style>
 </head>
-<body class="bg-gray-900 text-gray-200">
+<body class="text-slate-200">
 
     <!-- ===== Welcome Modal Start ===== -->
     <div id="welcomeModal" class="welcome-modal-overlay hidden">
-        <div class="welcome-modal-content glass-effect rounded-2xl">
-            <button id="closeWelcomeModal" class="welcome-modal-close">&times;</button>
-            <img src="https://i.postimg.cc/Ss5JkZ40/IMG-20250818-154557-613.jpg" alt="Welcome Piggy" class="w-32 h-32 rounded-full mx-auto border-4 border-cyan-500/50 shadow-lg">
-            <h2 class="welcome-modal-title">Welcome to Piggy Scanner</h2>
-            <p class="welcome-modal-text">لطفا هنگام تست، فیلترشکن خود را خاموش کنید.</p>
+        <div class="welcome-modal-content glass-effect rounded-3xl max-w-sm w-full mx-4">
+            <button id="closeWelcomeModal" class="welcome-modal-close bg-transparent border-none cursor-pointer leading-none">&times;</button>
+            <img src="https://i.postimg.cc/Ss5JkZ40/IMG-20250818-154557-613.jpg" alt="Welcome Piggy" class="w-32 h-32 rounded-full mx-auto border-4 border-[var(--primary-glow)] shadow-lg shadow-[var(--primary-glow)]/20">
+            <h2 class="text-2xl font-bold mt-6 mb-2 gradient-text whitespace-nowrap">Welcome to Piggy Scanner</h2>
+            <p class="text-[var(--text-secondary)] text-lg">لطفا هنگام تست، فیلترشکن خود را خاموش کنید.</p>
         </div>
     </div>
     <!-- ===== Welcome Modal End ===== -->
@@ -102,78 +125,88 @@
     <div class="container mx-auto px-4 py-8 min-h-screen flex flex-col items-center">
 
         <!-- Header -->
-        <header class="text-center mb-8">
-            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">
-                🚀 اسکنر بهترین IP <span class="text-cyan-400">Fastly</span>
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-6xl font-black text-white mb-3 tracking-tight">
+                🚀 اسکنر بهترین IP <span class="gradient-text">Fastly</span>
             </h1>
-            <p class="text-gray-400">پیدا کردن سریع‌ترین IP بر اساس تأخیر (Latency) برای اتصال شما</p>
+            <p class="text-lg text-[var(--text-secondary)]">پیدا کردن سریع‌ترین IP بر اساس تأخیر (Latency) برای اتصال شما</p>
         </header>
 
         <!-- Control Panel -->
-        <div class="w-full max-w-4xl glass-effect rounded-2xl p-6 mb-8 shadow-lg">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-                <!-- IP Range Selection -->
-                <div>
+        <div class="w-full max-w-4xl glass-effect rounded-3xl p-6 sm:p-8 mb-10">
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-8">
+                <!-- Inputs Section -->
+                <div class="md:col-span-3">
                     <label for="ipRangeSelect" class="block mb-2 text-sm font-medium text-white">رنج IP مورد نظر را انتخاب کنید:</label>
-                    <select id="ipRangeSelect" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5">
+                    <select id="ipRangeSelect" class="custom-select text-sm rounded-lg block w-full p-3 transition-all">
                         <option selected value="">-- یک گزینه را انتخاب کنید --</option>
                         <option value="all">اسکن تمام رنج‌ها</option>
                         <!-- Options will be populated by JavaScript -->
                     </select>
 
-                    <p class="text-center my-2 text-gray-400">یا</p>
+                    <div class="relative flex items-center my-4">
+                        <div class="flex-grow border-t border-[var(--border-color)]"></div>
+                        <span class="flex-shrink mx-4 text-[var(--text-secondary)] text-sm">یا</span>
+                        <div class="flex-grow border-t border-[var(--border-color)]"></div>
+                    </div>
 
                     <label for="customIpRangeInput" class="block mb-2 text-sm font-medium text-white">رنج دلخواه خود را وارد کنید (فرمت CIDR):</label>
-                    <input type="text" id="customIpRangeInput" class="bg-gray-700 border border-gray-600 text-white text-sm rounded-lg focus:ring-cyan-500 focus:border-cyan-500 block w-full p-2.5 font-mono" placeholder="مثال: 192.168.1.0/24">
+                    <input type="text" id="customIpRangeInput" class="custom-input text-sm rounded-lg block w-full p-3 font-mono placeholder-[var(--text-secondary)]/50 transition-all" placeholder="مثال: 192.168.1.0/24">
                     
                     <p id="errorText" class="text-red-400 text-sm mt-2 hidden"></p>
-
-                    <!-- Strict Mode Checkbox -->
-                    <div class="flex items-center mt-4">
-                        <input id="strictModeCheckbox" type="checkbox" class="w-4 h-4 text-cyan-600 bg-gray-700 border-gray-600 rounded focus:ring-cyan-500 focus:border-cyan-500">
-                        <label for="strictModeCheckbox" class="ms-2 text-sm font-medium text-white">فعال‌سازی تست سخت‌گیرانه</label>
-                    </div>
-                    <p class="text-xs text-gray-400 mt-1 ms-6">تست دقیق‌تر (کندتر، توقف پس از یافتن ۱۰ نتیجه). در حالت عادی اسکن بسیار سریع‌تر است اما احتمال خطای جزئی وجود دارد.</p>
-
                 </div>
-                <!-- Start Button -->
-                <div class="text-center md:text-left self-end">
-                     <p class="text-gray-400 text-sm mb-2 md:mb-0 md:hidden">برای شروع فرآیند، روی دکمه کلیک کنید.</p>
-                    <button id="startButton" class="w-full md:w-auto bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-3 px-8 rounded-lg shadow-md transition-all duration-300 transform hover:scale-105">
-                        شروع اسکن
+                
+                <!-- Action Section -->
+                <div class="md:col-span-2 flex flex-col justify-between">
+                     <!-- Strict Mode Checkbox -->
+                     <div class="flex items-start mb-6 md:mb-0">
+                        <div class="flex items-center h-5 mt-1">
+                            <input id="strictModeCheckbox" type="checkbox" class="w-4 h-4 text-[var(--primary-glow)] bg-transparent border-[var(--border-color)] rounded focus:ring-[var(--primary-glow)] focus:ring-offset-[var(--bg-color)]">
+                        </div>
+                        <div class="ms-3 text-sm">
+                            <label for="strictModeCheckbox" class="font-medium text-white">فعال‌سازی تست سخت‌گیرانه</label>
+                            <p class="text-xs text-[var(--text-secondary)] mt-1">تست دقیق‌تر (کندتر، توقف پس از یافتن ۱۰ نتیجه). در حالت عادی اسکن بسیار سریع‌تر است اما احتمال خطای جزئی وجود دارد.</p>
+                        </div>
+                    </div>
+
+                    <button id="startButton" class="w-full text-white font-bold py-3 px-8 rounded-lg transition-all duration-300 transform hover:scale-105 focus:outline-none relative overflow-hidden group">
+                        <span class="absolute inset-0 bg-gradient-to-r from-[var(--primary-glow)] to-[var(--secondary-glow)] group-hover:from-[var(--secondary-glow)] group-hover:to-[var(--primary-glow)] transition-all duration-500"></span>
+                        <span id="startButtonText" class="relative flex items-center justify-center">
+                            شروع اسکن
+                        </span>
                     </button>
                 </div>
             </div>
             
             <!-- Progress Bar and Status -->
-            <div id="progressContainer" class="mt-6 hidden pt-6 border-t border-gray-700/50">
-                <div class="flex justify-between mb-1">
-                    <span id="statusText" class="text-base font-medium text-cyan-400">در حال آماده‌سازی...</span>
+            <div id="progressContainer" class="mt-6 hidden pt-6 border-t border-[var(--border-color)]">
+                <div class="flex justify-between mb-2">
+                    <span id="statusText" class="text-base font-medium gradient-text">در حال آماده‌سازی...</span>
                     <span id="progressPercentage" class="text-sm font-medium text-white">0%</span>
                 </div>
-                <div class="w-full bg-gray-700 rounded-full h-2.5">
-                    <div id="progressBar" class="bg-cyan-500 h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+                <div class="w-full bg-black/30 rounded-full h-2.5 overflow-hidden border border-[var(--border-color)]">
+                    <div id="progressBar" class="bg-gradient-to-r from-[var(--primary-glow)] to-[var(--secondary-glow)] h-full rounded-full progress-bar-inner" style="width: 0%"></div>
                 </div>
             </div>
         </div>
 
         <!-- Results Table -->
         <div class="w-full max-w-4xl">
-            <h3 class="text-2xl font-semibold text-white mb-4 text-center">نتایج برتر</h3>
-            <div class="glass-effect rounded-2xl shadow-lg overflow-hidden">
+            <h3 class="text-3xl font-bold text-white mb-4 text-center">نتایج برتر</h3>
+            <div class="glass-effect rounded-3xl overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table class="w-full text-sm text-left text-gray-300">
-                        <thead class="text-xs text-cyan-400 uppercase bg-gray-800/50">
+                    <table class="w-full text-sm text-left rtl:text-right">
+                        <thead class="text-xs text-[var(--secondary-glow)] uppercase bg-black/30">
                             <tr>
-                                <th scope="col" class="px-6 py-3 text-center">رتبه</th>
-                                <th scope="col" class="px-6 py-3">آدرس IP</th>
-                                <th scope="col" class="px-6 py-3 text-center">زمان تأخیر (ms)</th>
-                                <th scope="col" class="px-6 py-3 text-center">کپی</th>
+                                <th scope="col" class="px-6 py-4 text-center">رتبه</th>
+                                <th scope="col" class="px-6 py-4">آدرس IP</th>
+                                <th scope="col" class="px-6 py-4 text-center">زمان تأخیر (ms)</th>
+                                <th scope="col" class="px-6 py-4 text-center">کپی</th>
                             </tr>
                         </thead>
-                        <tbody id="resultsBody">
+                        <tbody id="resultsBody" class="text-[var(--text-primary)]">
                             <tr>
-                                <td colspan="4" class="text-center py-12 text-gray-500">
+                                <td colspan="4" class="text-center py-16 text-[var(--text-secondary)]">
                                     برای مشاهده نتایج، یک رنج انتخاب کرده و اسکن را شروع کنید.
                                 </td>
                             </tr>
@@ -183,14 +216,15 @@
             </div>
         </div>
          <!-- Footer -->
-        <footer class="text-center mt-12 text-gray-500 text-sm">
-            <p>ساخته شده توسط piggyteam</p>
+        <footer class="text-center mt-12 text-[var(--text-secondary)] text-sm">
+            <p>Made with <i class="fas fa-heart text-[var(--primary-glow)]"></i> by PiggyTeam</p>
         </footer>
     </div>
 
     <script>
         // --- DOM Elements ---
         const startButton = document.getElementById('startButton');
+        const startButtonText = document.getElementById('startButtonText');
         const progressContainer = document.getElementById('progressContainer');
         const progressBar = document.getElementById('progressBar');
         const progressPercentage = document.getElementById('progressPercentage');
@@ -232,39 +266,25 @@
          */
         function generateIpsFromCidr(cidr, count) {
             const excludedPrefixes = [
-                '23.235.38.',
-                '104.156.81.',
-                '23.235.40.',
-                '151.101.253.',
-                '151.101.254.',
-                '104.156.92.',
+                '23.235.38.', '104.156.81.', '23.235.40.',
+                '151.101.253.', '151.101.254.', '104.156.92.',
                 '104.156.87.'
             ];
 
             try {
                 let [ip, mask] = cidr.split('/');
                 mask = parseInt(mask, 10);
-                if (isNaN(mask) || mask < 0 || mask > 32) {
-                    throw new Error("Invalid CIDR mask.");
-                }
+                if (isNaN(mask) || mask < 0 || mask > 32) throw new Error("Invalid CIDR mask.");
                 let start = ip.split('.').reduce((acc, octet) => (acc << 8) + parseInt(octet, 10), 0) >>> 0;
                 let numHosts = 1 << (32 - mask);
                 let end = start + numHosts - 1;
-                
                 const maxCount = Math.min(count, numHosts);
-                
                 let ips = new Set();
                 let attempts = 0;
                 while (ips.size < maxCount && attempts < maxCount * 5) {
                     let randomIpNum = Math.floor(Math.random() * (end - start + 1)) + start;
-                    let ipStr = [
-                        (randomIpNum >> 24) & 255, (randomIpNum >> 16) & 255,
-                        (randomIpNum >> 8) & 255, randomIpNum & 255
-                    ].join('.');
-                    
-                    const isExcluded = excludedPrefixes.some(prefix => ipStr.startsWith(prefix));
-
-                    if (!isExcluded) {
+                    let ipStr = `${(randomIpNum >> 24) & 255}.${(randomIpNum >> 16) & 255}.${(randomIpNum >> 8) & 255}.${randomIpNum & 255}`;
+                    if (!excludedPrefixes.some(prefix => ipStr.startsWith(prefix))) {
                         ips.add(ipStr);
                     }
                     attempts++;
@@ -289,14 +309,10 @@
                 const startTime = performance.now();
                 try {
                     await fetch(`https://${ip}/.well-known/traffic-advice`, {
-                        method: 'GET',
-                        mode: 'no-cors',
-                        signal: signal,
-                        cache: 'no-store'
+                        method: 'GET', mode: 'no-cors', signal: signal, cache: 'no-store'
                     });
-                } catch (e) {
-                    // Errors are expected with no-cors.
-                } finally {
+                } catch (e) { /* Errors are expected with no-cors. */ } 
+                finally {
                     const endTime = performance.now();
                     resolve(Math.round(endTime - startTime));
                 }
@@ -317,15 +333,12 @@
          */
         async function testIpStrictly(ip) {
             let latencies = [];
-            const testCount = 3; // Number of tests for each IP
+            const testCount = 3;
             for (let i = 0; i < testCount; i++) {
                 const latency = await measureLatency(ip);
-                if (latency >= 2000) { // 2000 is the timeout value in measureLatency
-                    return { ip, latency: Infinity, passed: false }; // Failed test if any request times out
-                }
+                if (latency >= 2000) return { ip, latency: Infinity, passed: false };
                 latencies.push(latency);
             }
-
             const averageLatency = latencies.reduce((a, b) => a + b, 0) / testCount;
             return { ip, latency: Math.round(averageLatency), passed: true };
         }
@@ -334,32 +347,25 @@
          * Copies text to the clipboard and provides visual feedback.
          */
         function copyToClipboard(text, element) {
-            // Create a temporary textarea element to hold the text
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'absolute';
-            textarea.style.left = '-9999px'; // Move it off-screen
+            textarea.style.left = '-9999px';
             document.body.appendChild(textarea);
-
             let success = false;
             try {
                 textarea.select();
-                // For mobile devices
                 textarea.setSelectionRange(0, 99999); 
                 success = document.execCommand('copy');
             } catch (err) {
-                console.error('Failed to copy text using execCommand: ', err);
+                console.error('Failed to copy text: ', err);
             }
-
-            // Remove the temporary element
             document.body.removeChild(textarea);
 
             if (success) {
-                // Visual feedback
                 const originalIcon = element.innerHTML;
-                element.innerHTML = `<i class="fas fa-check text-green-500"></i>`;
+                element.innerHTML = `<i class="fas fa-check text-[var(--secondary-glow)]"></i>`;
                 element.disabled = true;
-
                 setTimeout(() => {
                     element.innerHTML = originalIcon;
                     element.disabled = false;
@@ -374,25 +380,23 @@
         function displayResults(results) {
             resultsBody.innerHTML = '';
             if (results.length === 0) {
-                resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-gray-500">هیچ IP قابل دسترسی در این رنج یافت نشد.</td></tr>`;
+                resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-16 text-[var(--text-secondary)]">هیچ IP قابل دسترسی در این رنج یافت نشد.</td></tr>`;
                 return;
             }
 
             results.slice(0, 50).forEach((result, index) => {
                 const row = document.createElement('tr');
-                row.className = 'bg-gray-800/30 border-b border-gray-700/50 hover:bg-gray-700/50 table-row-appear';
+                row.className = `border-b border-[var(--border-color)] hover:bg-black/20 table-row-appear transition-colors duration-200`;
                 row.style.animationDelay = `${index * 0.03}s`;
-
                 row.innerHTML = `
-                    <td class="px-6 py-4 text-center font-medium">${index + 1}</td>
+                    <td class="px-6 py-4 text-center font-medium text-[var(--text-secondary)]">${index + 1}</td>
                     <td class="px-6 py-4 font-mono text-white">${result.ip}</td>
-                    <td class="px-6 py-4 text-center text-cyan-400 font-semibold">${result.latency}</td>
+                    <td class="px-6 py-4 text-center text-[var(--secondary-glow)] font-bold text-base">${result.latency}</td>
                     <td class="px-6 py-4 text-center">
-                        <button onclick="copyToClipboard('${result.ip}', this)" class="text-gray-400 hover:text-white transition-colors text-lg">
+                        <button onclick="copyToClipboard('${result.ip}', this)" class="text-[var(--text-secondary)] hover:text-white transition-colors text-lg">
                             <i class="far fa-copy"></i>
                         </button>
-                    </td>
-                `;
+                    </td>`;
                 resultsBody.appendChild(row);
             });
         }
@@ -400,10 +404,12 @@
         /**
          * Main function to start the scanning process.
          */
-        let isScanning = false; // Global flag to check scan status
+        let isScanning = false; 
 
         async function startScan() {
-            // ... (rest of the startScan function remains the same)
+            if (isScanning) return;
+            isScanning = true;
+            
             const selectedRange = ipRangeSelect.value;
             const customRange = customIpRangeInput.value.trim();
             const isStrictMode = strictModeCheckbox.checked;
@@ -417,12 +423,12 @@
                 } else {
                     errorText.textContent = 'فرمت رنج وارد شده صحیح نیست. (مثال: 1.1.1.1/24)';
                     errorText.classList.remove('hidden');
+                    isScanning = false;
                     return;
                 }
             } else if (selectedRange) {
                 if (selectedRange === 'all') {
-                    rangesToScan = fastlyIpRanges;
-                    isScanAll = true;
+                    rangesToScan = fastlyIpRanges; isScanAll = true;
                 } else {
                     rangesToScan = [selectedRange];
                 }
@@ -431,34 +437,34 @@
             if (rangesToScan.length === 0) {
                 errorText.textContent = 'لطفاً یک رنج از لیست انتخاب کنید یا یک رنج دلخواه وارد نمایید.';
                 errorText.classList.remove('hidden');
+                isScanning = false;
                 return;
             }
             errorText.classList.add('hidden');
 
             // --- UI Setup for Scanning ---
             startButton.disabled = true;
-            startButton.textContent = 'در حال اسکن...';
-            startButton.classList.add('opacity-50', 'cursor-not-allowed');
-            ipRangeSelect.disabled = true;
-            customIpRangeInput.disabled = true;
-            strictModeCheckbox.disabled = true;
-            resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-gray-400 animate-pulse">در حال آماده‌سازی و تست تأخیر...</td></tr>`;
+            startButtonText.innerHTML = `<i class="fas fa-spinner fa-spin me-2"></i> در حال اسکن...`;
+            startButton.classList.add('opacity-70', 'cursor-not-allowed');
+            ipRangeSelect.disabled = true; customIpRangeInput.disabled = true; strictModeCheckbox.disabled = true;
+            resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-16 text-[var(--text-secondary)] animate-pulse">در حال آماده‌سازی و تست تأخیر...</td></tr>`;
             progressContainer.classList.remove('hidden');
             progressBar.style.width = '0%';
             progressPercentage.textContent = '0%';
-            
             statusText.textContent = 'در حال تولید لیست IP...';
             
+            await new Promise(resolve => setTimeout(resolve, 50));
+
             let allIps = [];
             rangesToScan.forEach(range => {
                 const count = isScanAll ? 20 : 100;
                 allIps.push(...generateIpsFromCidr(range, count));
             });
-            allIps = [...new Set(allIps)]; // Remove duplicates
+            allIps = [...new Set(allIps)];
 
             if (allIps.length === 0) {
                 statusText.textContent = 'خطا در تولید IP!';
-                resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-12 text-red-400">خطایی در تولید لیست IP رخ داد. لطفاً رنج دیگری را امتحان کنید.</td></tr>`;
+                resultsBody.innerHTML = `<tr><td colspan="4" class="text-center py-16 text-red-400">خطایی در تولید لیست IP رخ داد. لطفاً رنج دیگری را امتحان کنید.</td></tr>`;
                 resetUI();
                 return;
             }
@@ -467,53 +473,38 @@
             let allResults = [];
 
             if (isStrictMode) {
-                // --- Strict Mode Logic (Serial, Stable, Stops at 10) ---
-                statusText.textContent = `شروع تست سخت‌گیرانه برای ${totalIps} آدرس IP...`;
+                // --- Strict Mode Logic ---
+                statusText.textContent = `شروع تست سخت‌گیرانه برای ${totalIps} آدرس...`;
                 const maxStrictResults = 10;
-
                 for (let i = 0; i < totalIps; i++) {
                     const ip = allIps[i];
                     statusText.textContent = `[تست سخت] درحال تست: ${ip} (${i + 1}/${totalIps})`;
-
                     const result = await testIpStrictly(ip);
-
-                    if (result.passed) {
-                        allResults.push({ ip: result.ip, latency: result.latency });
-                    }
-                    
+                    if (result.passed) { allResults.push({ ip: result.ip, latency: result.latency }); }
                     allResults.sort((a, b) => a.latency - b.latency);
                     displayResults(allResults);
-
                     const percentage = Math.round(((i + 1) / totalIps) * 100);
                     progressBar.style.width = `${percentage}%`;
                     progressPercentage.textContent = `${percentage}%`;
-
                     if (allResults.length >= maxStrictResults) {
-                        statusText.textContent = `اسکن سخت‌گیرانه کامل شد (${maxStrictResults} نتیجه برتر یافت شد).`;
+                        statusText.textContent = `اسکن سخت‌گیرانه کامل شد (${maxStrictResults} نتیجه یافت شد).`;
                         break; 
                     }
                 }
-                if (allResults.length < maxStrictResults) {
-                    statusText.textContent = 'اسکن سخت‌گیرانه کامل شد!';
-                }
-
+                if (allResults.length < maxStrictResults) { statusText.textContent = 'اسکن سخت‌گیرانه کامل شد!'; }
             } else {
-                // --- Normal Mode Logic (Parallel, Fast) ---
-                statusText.textContent = `شروع تست ${totalIps} آدرس IP...`;
+                // --- Normal Mode Logic ---
+                statusText.textContent = `شروع تست ${totalIps} آدرس...`;
                 const batchSize = 10;
                 for (let i = 0; i < totalIps; i += batchSize) {
                     const batch = allIps.slice(i, i + batchSize);
-                    statusText.textContent = `درحال تست: ${batch[0]} ...`;
-
+                    statusText.textContent = `درحال تست: ${batch[0]} ... (${i+1}/${totalIps})`;
                     const promises = batch.map(ip => measureLatency(ip).then(latency => ({ ip, latency })));
                     const batchResults = await Promise.all(promises);
-                    
                     const validResults = batchResults.filter(r => r.latency < 2000);
                     allResults.push(...validResults);
-
                     allResults.sort((a, b) => a.latency - b.latency);
                     displayResults(allResults);
-                    
                     const completedCount = Math.min(i + batchSize, totalIps);
                     const percentage = Math.round((completedCount / totalIps) * 100);
                     progressBar.style.width = `${percentage}%`;
@@ -521,7 +512,6 @@
                 }
                  statusText.textContent = 'اسکن کامل شد!';
             }
-
             resetUI();
         }
 
@@ -530,49 +520,33 @@
          */
         function resetUI() {
             startButton.disabled = false;
-            startButton.textContent = 'شروع مجدد اسکن';
-            startButton.classList.remove('opacity-50', 'cursor-not-allowed');
+            startButtonText.innerHTML = `شروع مجدد اسکن`;
+            startButton.classList.remove('opacity-70', 'cursor-not-allowed');
             ipRangeSelect.disabled = false;
             customIpRangeInput.disabled = false;
             strictModeCheckbox.disabled = false;
+            isScanning = false;
         }
 
         // --- Event Listeners ---
         startButton.addEventListener('click', startScan);
-        
-        customIpRangeInput.addEventListener('input', () => {
-            if (customIpRangeInput.value.trim() !== '') {
-                ipRangeSelect.value = ''; // Reset dropdown
-            }
-        });
-
-        ipRangeSelect.addEventListener('change', () => {
-            if (ipRangeSelect.value !== '') {
-                customIpRangeInput.value = ''; // Clear custom input
-            }
-        });
+        customIpRangeInput.addEventListener('input', () => { if (customIpRangeInput.value.trim() !== '') ipRangeSelect.value = ''; });
+        ipRangeSelect.addEventListener('change', () => { if (ipRangeSelect.value !== '') customIpRangeInput.value = ''; });
 
         // --- Welcome Modal Logic ---
-        function showWelcomeModal() {
-             welcomeModal.classList.remove('hidden');
-        }
-
-        function hideWelcomeModal() {
-            welcomeModal.classList.add('hidden');
-        }
-
+        function showWelcomeModal() { welcomeModal.classList.remove('hidden'); }
+        function hideWelcomeModal() { welcomeModal.classList.add('hidden'); }
         closeWelcomeModal.addEventListener('click', hideWelcomeModal);
-        welcomeModal.addEventListener('click', (event) => {
-            if (event.target === welcomeModal) {
-                hideWelcomeModal();
-            }
-        });
+        welcomeModal.addEventListener('click', (event) => { if (event.target === welcomeModal) hideWelcomeModal(); });
 
         document.addEventListener('DOMContentLoaded', () => {
             populateIpRanges();
-            showWelcomeModal();
+            if (!sessionStorage.getItem('welcomeModalSeen')) {
+                showWelcomeModal();
+                sessionStorage.setItem('welcomeModalSeen', 'true');
+            }
         });
-
     </script>
 </body>
 </html>
+
