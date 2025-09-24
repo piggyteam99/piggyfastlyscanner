@@ -157,11 +157,11 @@
                             </tr>
                         </thead>
                         <tbody id="resultsBody">
-                           <tr>
+                            <tr>
                                 <td colspan="3" class="text-center py-12 text-gray-500">
                                     برای مشاهده نتایج، یک رنج انتخاب کرده و اسکن را شروع کنید.
                                 </td>
-                           </tr>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -189,10 +189,10 @@
         // --- Data ---
         const fastlyIpRanges = [
             "199.232.0.0/16",
-            "199.27.72.0/21",
             "104.156.80.0/20",
             "151.101.0.0/16",
-            "23.235.32.0/20"
+            "23.235.32.0/20",
+            "167.82.0.0/17"
         ];
         
         // --- Functions ---
@@ -210,9 +210,18 @@
         }
 
         /**
-         * Generates a list of random IPs from a given CIDR range.
+         * Generates a list of random IPs from a given CIDR range, excluding specific sub-ranges.
          */
         function generateIpsFromCidr(cidr, count) {
+            // Define the prefixes to be excluded
+            const excludedPrefixes = [
+                '23.235.38.',
+                '104.156.81.',
+                '23.235.40.',
+                '151.101.253.',
+                '151.101.254.'
+            ];
+
             try {
                 let [ip, mask] = cidr.split('/');
                 mask = parseInt(mask, 10);
@@ -227,13 +236,21 @@
                 
                 let ips = new Set();
                 let attempts = 0;
-                while (ips.size < maxCount && attempts < maxCount * 3) {
+                // Keep trying until we have enough IPs or hit the attempt limit
+                while (ips.size < maxCount && attempts < maxCount * 5) { // Increased attempts limit slightly for better results
                     let randomIpNum = Math.floor(Math.random() * (end - start + 1)) + start;
                     let ipStr = [
                         (randomIpNum >> 24) & 255, (randomIpNum >> 16) & 255,
                         (randomIpNum >> 8) & 255, randomIpNum & 255
                     ].join('.');
-                    ips.add(ipStr);
+                    
+                    // Check if the generated IP starts with any of the excluded prefixes
+                    const isExcluded = excludedPrefixes.some(prefix => ipStr.startsWith(prefix));
+
+                    // If it's not excluded, add it to our set
+                    if (!isExcluded) {
+                        ips.add(ipStr);
+                    }
                     attempts++;
                 }
                 return Array.from(ips);
@@ -242,6 +259,7 @@
                 return [];
             }
         }
+
 
         /**
          * Measures latency from the client to a specific IP address using the fetch API.
